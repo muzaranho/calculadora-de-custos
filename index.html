@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bre's Sweet - Cálculos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        doce: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            900: '#4c0519',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        #toast { pointer-events: none; }
+    </style>
+</head>
+<body class="bg-doce-50 text-slate-700 min-h-screen">
+
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-100 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-cake-candles text-doce-500 text-2xl"></i>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Bre's <span class="text-doce-500">Sweet</span></h1>
+            </div>
+            <div class="text-sm font-medium text-slate-400">
+                Feito para descomplicar a nossa vida!
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-10">
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 mb-6">
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                    <i class="fa-solid fa-layer-group text-doce-500 text-base"></i>
+                    <span class="text-sm font-semibold text-slate-700">Minhas Receitas</span>
+                    <span id="recipe-count-badge" style="display:none" class="bg-doce-100 text-doce-600 text-xs font-bold px-2.5 py-0.5 rounded-full leading-none">0</span>
+                </div>
+
+                <div class="flex-1 min-w-[200px]">
+                    <select id="recipe-selector" onchange="onRecipeSelectorChange(this)"
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-3 outline-none focus:border-doce-500 text-sm font-medium transition">
+                        <option value="">— Selecione uma receita —</option>
+                    </select>
+                </div>
+
+                <button onclick="newRecipe()"
+                    class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-3 px-5 rounded-xl transition text-sm shrink-0">
+                    <i class="fa-solid fa-file-circle-plus"></i> Nova
+                </button>
+
+                <button onclick="saveRecipe()"
+                    class="flex items-center gap-2 bg-doce-500 hover:bg-doce-600 text-white font-medium py-3 px-5 rounded-xl transition shadow-sm text-sm shrink-0">
+                    <i class="fa-solid fa-floppy-disk"></i> Salvar Receita
+                </button>
+
+                <button id="btn-delete-recipe" onclick="deleteRecipe()" style="display:none"
+                    class="flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-500 font-medium py-3 px-5 rounded-xl transition text-sm border border-red-100 shrink-0">
+                    <i class="fa-solid fa-trash"></i> Excluir
+                </button>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 mb-10 border-b border-slate-200 pb-2">
+            <button onclick="switchTab('tab-receita')" id="btn-tab-receita" class="tab-btn px-8 py-3 rounded-xl font-medium transition-all bg-doce-500 text-white shadow-sm">
+                <i class="fa-solid fa-book-open mr-2"></i> 1. Receita & Ingredientes
+            </button>
+            <button onclick="switchTab('tab-resumo')" id="btn-tab-resumo" class="tab-btn px-8 py-3 rounded-xl font-medium text-slate-500 hover:bg-white hover:shadow-sm transition-all">
+                <i class="fa-solid fa-calculator mr-2"></i> 2. Resumo Financeiro
+            </button>
+            <button onclick="switchTab('tab-simulador')" id="btn-tab-simulador" class="tab-btn px-8 py-3 rounded-xl font-medium text-slate-500 hover:bg-white hover:shadow-sm transition-all">
+                <i class="fa-solid fa-chart-line mr-2"></i> 3. Simulador de Vendas
+            </button>
+        </div>
+
+        <section id="tab-receita" class="tab-content">
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 mb-8">
+                <h2 class="text-lg font-semibold text-slate-900 mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-tag text-doce-500"></i> Dados Básicos da Receita
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Nome do Produto / Receita</label>
+                        <input type="text" id="recipe-name" placeholder="Ex: Bolo de Chocolate"
+                            class="w-full rounded-xl border-slate-200 border bg-slate-50/50 p-4 focus:ring-2 focus:ring-doce-500/20 focus:border-doce-500 outline-none transition"
+                            oninput="calculateAll()">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Rendimento (Quantidade Produzida)</label>
+                        <div class="relative">
+                            <input type="number" id="recipe-yield" placeholder="Ex: 12" min="1"
+                                class="w-full rounded-xl border-slate-200 border bg-slate-50/50 p-4 pr-16 focus:ring-2 focus:ring-doce-500/20 focus:border-doce-500 outline-none transition"
+                                oninput="calculateAll()">
+                            <span class="absolute right-5 top-5 text-slate-400 font-medium text-sm">unid.</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Quanto Você Cobra por Unidade (R$)</label>
+                        <div class="flex items-center bg-slate-50/50 rounded-xl border border-slate-200 p-4 focus-within:ring-2 focus-within:ring-doce-500/20 focus-within:border-doce-500 transition">
+                            <span class="text-slate-400 mr-2 text-sm font-medium shrink-0">R$</span>
+                            <input type="number" id="recipe-sale-price" placeholder="0,00" min="0" step="any"
+                                class="w-full outline-none bg-transparent text-sm"
+                                oninput="calculateAll()">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-basket-shopping text-doce-500"></i> Ingredientes
+                    </h2>
+                    <button onclick="addIngredient()"
+                        class="bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 px-6 rounded-xl transition-all shadow-sm flex items-center gap-2 text-sm">
+                        <i class="fa-solid fa-plus"></i> Adicionar Ingrediente
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-max">
+                        <thead>
+                            <tr class="text-slate-400 text-xs uppercase tracking-wider border-b border-slate-100">
+                                <th class="p-4 font-medium">Ingrediente</th>
+                                <th class="p-4 font-medium" colspan="2">Compra (Qtd / Unid)</th>
+                                <th class="p-4 font-medium">Valor Pago (R$)</th>
+                                <th class="p-4 font-medium" colspan="2">Uso (Qtd / Unid)</th>
+                                <th class="p-4 font-medium">Custo Real</th>
+                                <th class="p-4 font-medium text-center">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ingredients-list" class="divide-y divide-slate-50">
+                        </tbody>
+                        <tfoot>
+                            <tr class="font-semibold bg-slate-50/50">
+                                <td colspan="6" class="p-5 text-right text-slate-600 text-sm">CUSTO TOTAL DOS INGREDIENTES:</td>
+                                <td class="p-5 text-slate-900 text-base font-bold" id="total-ingredients-cost">R$ 0,00</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div id="empty-ingredients" class="text-center py-12 text-slate-400">
+                    <i class="fa-solid fa-basket-shopping text-4xl mb-3 opacity-30"></i>
+                    <p class="text-sm">Nenhum ingrediente adicionado ainda.<br>Clique em "Adicionar Ingrediente" para começar.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="tab-resumo" class="tab-content hidden">
+            <h2 class="text-xl font-semibold mb-8 text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-file-invoice-dollar text-doce-500"></i> Resumo Financeiro da Receita
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Custo Total da Receita</p>
+                    <p class="text-3xl font-semibold text-slate-800" id="resumo-custo-total">R$ 0,00</p>
+                    <p class="text-xs text-slate-400 mt-3">Soma de todos os ingredientes</p>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Custo por Unidade</p>
+                    <p class="text-3xl font-semibold text-slate-800" id="resumo-custo-unidade">R$ 0,00</p>
+                    <p class="text-xs text-slate-400 mt-3">Custo Total ÷ <span id="resumo-rendimento-lbl">0</span> unidades</p>
+                </div>
+
+                <div class="bg-doce-50/70 rounded-2xl shadow-sm border border-doce-100 p-6">
+                    <p class="text-xs font-medium text-doce-600 uppercase tracking-wider mb-2">Preço de Venda</p>
+                    <p class="text-4xl font-bold text-doce-600" id="resumo-preco-venda">R$ 0,00</p>
+                    <p class="text-xs text-doce-500/80 mt-3">Valor definido por unidade</p>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 transition-colors" id="resumo-profit-card">
+                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Lucro Real por Unidade</p>
+                    <p class="text-3xl font-semibold text-slate-800" id="resumo-lucro-unidade">R$ 0,00</p>
+                    <p class="text-xs text-slate-400 mt-3" id="resumo-lucro-sub">Margem real: 0%</p>
+                </div>
+
+            </div>
+
+            <div class="bg-slate-900 rounded-2xl shadow-sm p-8 text-white flex flex-col md:flex-row justify-between items-center gap-6 mb-8">
+                <div>
+                    <h3 class="text-xl font-semibold mb-2">Lucro Total da Produção</h3>
+                    <p class="text-slate-400 text-sm" id="resumo-banner-text">
+                        Se você vender toda a receita (<span id="resumo-rendimento-total">0</span> unidades), este será seu lucro limpo:
+                    </p>
+                    <div id="resumo-banner-warning" style="display:none" class="flex items-center gap-2 text-red-400 text-sm mt-1">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>Atenção: você está vendendo abaixo do custo e terá prejuízo!</span>
+                    </div>
+                </div>
+                <div class="text-right shrink-0">
+                    <p class="text-5xl font-bold text-emerald-400" id="resumo-lucro-total">R$ 0,00</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
+                <h3 class="text-sm font-semibold mb-6 text-slate-700 uppercase tracking-wider">Distribuição de Custos (Ingredientes mais caros)</h3>
+                <div class="w-full max-w-md mx-auto h-64">
+                    <canvas id="costChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-simulador" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 mb-8">
+                <h2 class="text-lg font-semibold text-slate-900 mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-bullseye"></i> Metas e Projeções de Venda
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Quantas unidades você pretende vender?</label>
+                        <input type="number" id="sim-sales" placeholder="Ex: 50" min="1"
+                            class="w-full rounded-xl border-slate-200 border bg-slate-50/50 p-4 focus:ring-2 focus:ring-slate-400/20 focus:border-slate-400 outline-none text-base font-medium transition"
+                            oninput="calculateAll()">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Em qual período?</label>
+                        <select id="sim-period"
+                            class="w-full rounded-xl border-slate-200 border bg-slate-50/50 p-4 focus:ring-2 focus:ring-slate-400/20 focus:border-slate-400 outline-none text-base transition"
+                            onchange="calculateAll()">
+                            <option value="Hoje">Por Dia</option>
+                            <option value="Semana" selected>Por Semana</option>
+                            <option value="Mês">Por Mês</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="col-span-1 flex flex-col gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Faturamento Bruto (<span class="sim-period-lbl">Semana</span>)</p>
+                        <p class="text-3xl font-semibold text-slate-800 mt-1" id="sim-faturamento">R$ 0,00</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Custo Total dos Produtos Vendidos</p>
+                        <p class="text-3xl font-semibold text-slate-400 mt-1" id="sim-custo">R$ 0,00</p>
+                    </div>
+                    <div class="bg-emerald-600 p-8 rounded-2xl shadow-sm text-white">
+                        <p class="text-xs font-medium text-emerald-100 uppercase tracking-wider">Lucro Líquido Obtido</p>
+                        <p class="text-4xl font-bold mt-2" id="sim-lucro">R$ 0,00</p>
+                        <p class="text-xs text-emerald-100 mt-4 opacity-80"><i class="fa-solid fa-arrow-trend-up"></i> Já descontados os ingredientes</p>
+                    </div>
+                </div>
+
+                <div class="col-span-1 lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-base font-semibold text-slate-900"><i class="fa-solid fa-cart-shopping mr-2"></i> Lista de Compras Necessária</h3>
+                        <span class="bg-slate-50 text-slate-600 text-xs font-medium px-4 py-2 rounded-xl border border-slate-100">
+                            Para produzir <span id="sim-qtd-lbl">0</span> un.
+                        </span>
+                    </div>
+                    <p class="text-sm text-slate-400 mb-6">
+                        Você precisará preparar a receita <strong class="text-slate-600" id="sim-receitas-necessarias">0</strong> vezes para atender a essa meta de venda.
+                    </p>
+                    <div class="overflow-y-auto max-h-64 pr-2">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="text-slate-400 text-xs uppercase tracking-wider border-b border-slate-50">
+                                    <th class="p-3 font-medium">Ingrediente</th>
+                                    <th class="p-3 font-medium">Qtd Necessária</th>
+                                    <th class="p-3 font-medium text-right">Custo Estimado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sim-ingredients-list" class="divide-y divide-slate-50/50"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+                <h3 class="text-sm font-semibold mb-6 text-slate-700 uppercase tracking-wider">Projeção de Cenários (Faturamento x Lucro)</h3>
+                <div class="w-full h-64">
+                    <canvas id="simChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="toast"
+        class="fixed bottom-6 right-6 bg-slate-900 text-white text-sm font-medium px-5 py-4 rounded-2xl shadow-xl flex items-center gap-3 z-50 transition-all duration-300"
+        style="opacity:0; transform:translateY(16px);">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
